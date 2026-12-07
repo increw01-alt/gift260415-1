@@ -19,12 +19,12 @@
           <thead class="bg-surface text-navy-800"><tr><th scope="col" class="p-3">방법</th><th scope="col" class="p-3">가능 시간</th><th scope="col" class="p-3">답변 방식</th><th scope="col" class="p-3">이런 때 편리합니다</th></tr></thead>
           <tbody class="divide-y divide-line">
             <tr><th scope="row" class="p-3">전화</th><td class="p-3">{{hours}}</td><td class="p-3">통화로 안내</td><td class="p-3">질문을 말로 설명하고 싶을 때</td></tr>
-            <tr><th scope="row" class="p-3">채팅 상담(채널톡)</th><td class="p-3">{{chat_hours}} 상담</td><td class="p-3">채팅창에서 순서대로 답변</td><td class="p-3">안내 내용을 대화로 확인하고 싶을 때</td></tr>
+            <tr><th scope="row" class="p-3">채팅 상담(해피톡)</th><td class="p-3">{{chat_hours}} 상담</td><td class="p-3">채팅창에서 순서대로 답변</td><td class="p-3">안내 내용을 대화로 확인하고 싶을 때</td></tr>
             <tr><th scope="row" class="p-3">문의 폼</th><td class="p-3">{{chat_hours}} 접수·상담</td><td class="p-3">적어 주신 연락처로 답변</td><td class="p-3">질문을 정리해서 한 번에 남기고 싶을 때</td></tr>
           </tbody>
         </table>
       </div>
-      <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap"><a href="tel:{{phone}}" class="btn-primary" data-cta="how_to_methods_phone">전화 {{phone}}</a><a data-channel-link href="{{channel_url}}" target="_blank" rel="noopener" class="btn-secondary" data-cta="how_to_methods_form">채팅 상담 시작</a></div>
+      <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap"><a href="tel:{{phone}}" class="btn-primary" data-cta="how_to_methods_phone">전화 {{phone}}</a><a data-channel-link href="#" data-ht-page="머니플랜" class="btn-secondary" data-cta="how_to_methods_form">채팅 상담 시작</a></div>
     </div>
   </section>
   <section class="section section-tint">
@@ -55,7 +55,7 @@
         <li>{{site_name}} 이름으로 이 사이트에 안내된 번호 외의 다른 번호에서 연락하지 않습니다. 의심되는 연락은 대표전화 {{phone}}로 확인해 주세요.</li>
         <li>본인 명의 휴대폰과 결제수단을 사용하고, 결제 전 금액과 이용 조건을 직접 확인해 주세요.</li>
       </ul>
-      <div class="mt-6 flex flex-col gap-3 sm:flex-row"><a data-channel-link href="{{channel_url}}" target="_blank" rel="noopener" class="btn-primary" data-cta="how_to_bottom_form">채팅으로 문의</a><a href="/faq/" class="btn-ghost-light">자주 묻는 질문 보기</a></div>
+      <div class="mt-6 flex flex-col gap-3 sm:flex-row"><a data-channel-link href="#" data-ht-page="머니플랜" class="btn-primary" data-cta="how_to_bottom_form">채팅으로 문의</a><a href="/faq/" class="btn-ghost-light">자주 묻는 질문 보기</a></div>
     </div>
   </section>
 </main>

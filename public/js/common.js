@@ -26,7 +26,7 @@
     if (wanted && Array.prototype.some.call(typeField.options, function (o) { return o.value === wanted; })) typeField.value = wanted;
   }
 
-  // 채팅 상담 버튼: 채널톡 채팅 페이지(src/site.json channel_url)를 새 창으로 연다. 열림 이벤트는 기존 GTM 트리거 이름 그대로.
+  // 채팅 상담 버튼: 해피톡 채팅 페이지(src/site.json channel_url)를 새 창으로 연다. 열림 이벤트는 기존 GTM 트리거 이름 그대로.
   var chatLinks = document.querySelectorAll("[data-channel-link]");
   for (var i = 0; i < chatLinks.length; i++) {
     chatLinks[i].addEventListener("click", function () {
