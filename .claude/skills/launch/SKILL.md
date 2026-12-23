@@ -16,6 +16,7 @@ push 는 재욱님이 승인한 뒤에 한다 (승인 창은 훅과 권한 규�
 
 1. **상태**: `git status --short` (커밋 안 된 변경), 현재 브랜치, 배포 브랜치와의 차이 `git log --oneline <배포 브랜치>..HEAD`
 2. **정적 점검**: `python3 .claude/scripts/site-check.py --strict` — 오류 0건이어야 한다
+   모바일 화면: 빌드한 뒤 `node .claude/scripts/mobile-check.mjs --strict` — 오류 0건. 종료 코드 2 는 "확인 못 함"으로 적는다. 캡처 위치를 재욱님에게 알린다
 3. **빌드**: `project.yaml` 의 `site.build_command` 가 있으면 실행. 출력 폴더가 `site.output_dir` 과 맞는가
 4. **임시값**: 점검 결과의 플레이스홀더 목록(`GTM-XXXXXXX`, `TODO` 등). 배포해도 되는 것과 안 되는 것을 구분한다
 5. **분석 코드**: 배포 브랜치와 비교해 GTM·GA4·Ads·Pixel·Naver Analytics 코드가 빠지지 않았는가

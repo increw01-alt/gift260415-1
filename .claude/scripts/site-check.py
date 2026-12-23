@@ -11,7 +11,7 @@
   python3 .claude/scripts/site-check.py --json          # 기계가 읽는 출력
 
 등급
-  오류  반드시 고쳐야 하는 것 (깨진 경로, title 없음, H1 개수, 비밀정보 등)
+  오류  반드시 고쳐야 하는 것 (깨진 경로, 한글 깨짐, title 없음, H1 개수, 비밀정보 등)
   경고  확인이 필요한 것 (메타 누락, alt 누락, 동의 체크박스, 다른 브랜드 자산 등)
   참고  알아 두면 좋은 것 (플레이스홀더 잔존, 이미지 크기 미지정 등)
 """
@@ -446,6 +446,88 @@ def check_secrets(files, root, rep):
             rep.add("경고", rel, 0, ".env 파일이 프로젝트 안에 있음 — .gitignore 포함 여부 확인")
 
 
+# ---------------------------------------------------------------- 한글 깨짐·줄바꿈
+CHARSET = re.compile(rb"<meta[^>]*?charset\s*=\s*[\"']?\s*([A-Za-z0-9_-]+)", re.I)
+# UTF-8 한글을 Latin-1/cp1252 로 잘못 읽은 글자: ì ~ í 뒤에 연속 바이트 두 개가 거듭 나온다
+LATIN_RUN = re.compile("(?:[\u00ea-\u00ed][\u0080-\u00bf\u0152\u0153\u0160\u0161\u0178\u017d\u017e\u0192\u02c6\u02dc\u2013-\u203a\u20ac\u2122]{2}\\s?){2,}")
+CJK = re.compile("[\uac00-\ud7a3\u4e00-\u9fff\uf900-\ufaff]")
+
+
+def _rare(ch):
+    """평소 쓰는 한글 2,350자(KS X 1001) 밖의 한글인가. UTF-8 을 CP949 로 잘못 읽으면 이런 글자가 몰려 나온다."""
+    if not "\uac00" <= ch <= "\ud7a3":
+        return False
+    lead, trail = ch.encode("cp949")
+    return lead < 0xB0 or trail < 0xA1
+
+
+def looks_garbled(line):
+    """한 줄이 잘못 풀린 한글로 보이면 True. 드문 글자 한두 개나 한자·일본어만으로는 판단하지 않는다."""
+    if LATIN_RUN.search(line):
+        return True
+    chars = CJK.findall(line)
+    rare = sum(1 for c in chars if _rare(c))
+    odd = rare + sum(1 for c in chars if not "\uac00" <= c <= "\ud7a3")
+    return rare >= 3 and odd / len(chars) >= 0.4
+
+
+def check_encoding(files, root, site_root, rep):
+    for path in files:
+        ext = os.path.splitext(path)[1].lower()
+        if ext not in TEXT_EXT:
+            continue
+        rel = os.path.relpath(path, root)
+        try:
+            if os.path.getsize(path) > 2_000_000:
+                continue
+            with open(path, "rb") as fh:
+                raw = fh.read()
+        except OSError:
+            continue
+        if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):
+            rep.add("오류", rel, 0, "인코딩이 UTF-16 — UTF-8 로 다시 저장해야 함")
+            continue
+        if raw.startswith(b"\xef\xbb\xbf") and ext in (".json", ".sh"):
+            rep.add("경고", rel, 1, "파일 앞에 BOM 이 있음 — %s 은 BOM 때문에 읽기에 실패할 수 있음" % ext)
+        try:
+            text = raw.decode("utf-8-sig")
+        except UnicodeDecodeError as exc:
+            line = raw.count(b"\n", 0, exc.start) + 1
+            try:
+                raw.decode("cp949")
+                rep.add("오류", rel, line, "인코딩이 CP949(EUC-KR)로 보임 — UTF-8 로 다시 저장해야 함")
+            except UnicodeDecodeError:
+                rep.add("오류", rel, line, "인코딩이 UTF-8 이 아님(잘못된 바이트)")
+            continue
+
+        is_html = ext in (".html", ".htm")
+        level = "오류" if is_html else "경고"  # HTML 밖에서는 예시로 적은 글자일 수 있다
+        lines = text.split("\n")
+        bad = [i for i, ln in enumerate(lines, 1) if "\ufffd" in ln]
+        if bad:
+            rep.add(level, rel, bad[0], "깨진 글자(\ufffd)가 %d줄에 있음 (첫 위치 표시)" % len(bad))
+        garbled = [i for i, ln in enumerate(lines, 1) if "\ufffd" not in ln and looks_garbled(ln)]
+        if garbled:
+            rep.add(level, rel, garbled[0], "한글 깨짐으로 보이는 글이 %d줄에 있음: %s"
+                    % (len(garbled), lines[garbled[0] - 1].strip()[:40]))
+
+        # 사이트 폴더 밖의 HTML 은 빌드 전 조각일 수 있어 charset 을 요구하지 않는다
+        if is_html and path.startswith(os.path.join(site_root, "")) and re.search(rb"<head[\s>]", raw, re.I):
+            m = CHARSET.search(raw)
+            if not m:
+                rep.add("경고", rel, 1, "meta charset 없음 — <head> 맨 앞에 <meta charset=\"utf-8\"> 를 둔다")
+            elif m.group(1).lower() not in (b"utf-8", b"utf8"):
+                rep.add("오류", rel, raw.count(b"\n", 0, m.start()) + 1, "meta charset 이 utf-8 이 아님: %s" % m.group(1).decode("ascii"))
+            elif m.end() > 1024:
+                rep.add("경고", rel, raw.count(b"\n", 0, m.start()) + 1, "meta charset 이 파일 앞 1024바이트 밖에 있음 — 브라우저가 놓칠 수 있음")
+
+        crlf = raw.count(b"\r\n")
+        if ext == ".sh" and crlf:
+            rep.add("오류", rel, 1, "셸 스크립트 줄바꿈이 CRLF — 실행되지 않음. LF 로 바꿔야 함")
+        elif crlf and raw.count(b"\n") != crlf:
+            rep.add("참고", rel, 0, "줄바꿈이 섞여 있음 (CRLF %d줄, LF %d줄)" % (crlf, raw.count(b"\n") - crlf))
+
+
 def main():
     ap = argparse.ArgumentParser(description="정적 사이트 점검 (관찰만 함)")
     ap.add_argument("--root", default=".", help="프로젝트 루트 (project.yaml 위치)")
@@ -518,6 +600,9 @@ def main():
     for path in html_files:
         check_html(path, os.path.relpath(path, root), cfg, ctx, rep)
     check_secrets(text_files, root, rep)
+    # 훅은 점검에서 빠지는 .claude 안에 있지만, 줄바꿈이 틀리면 조용히 꺼지므로 따로 본다
+    hooks = [] if args.files else find_files(os.path.join(root, ".claude", "hooks"), {".sh"}) + find_files(os.path.join(root, ".claude", "scripts"), {".sh"})
+    check_encoding(text_files + hooks, root, site_root, rep)
 
     for (kind, value), where in sorted(ctx["unregistered"].items()):
         rep.add("참고", where, 0, "%s ID 발견: %s — project.yaml analytics.%s 에 등록하면 불일치 검사가 켜짐"

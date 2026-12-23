@@ -48,7 +48,7 @@ cd ~/projects/<사이트폴더> && claude
 | `.claude/agents/` | 검수자 5명 |
 | `.claude/skills/` | 슬래시 명령 7개 |
 | `.claude/hooks/` | 훅 4개 + 공용 함수 |
-| `.claude/scripts/` | `site-check.py` (정적 점검), `cfg.sh` (설정 읽기) |
+| `.claude/scripts/` | `site-check.py` (정적 점검), `mobile-check.mjs` (모바일 화면 점검), `cfg.sh` (설정 읽기) |
 | `.claude/rules/` | 파일 종류별 규칙 3개 (HTML, 자동화 코드, 콘텐츠) |
 | `.claude/docs/` | 작업 강도, 조율 규칙, 템플릿 3개 |
 | `production/` | 체크포인트, 기획서, Codex 지시문, 세션 로그 |
@@ -60,7 +60,7 @@ cd ~/projects/<사이트폴더> && claude
 | `/start` | 저장소를 읽어 `project.yaml` 을 채우고 첫 체크포인트를 만든다 |
 | `/brief` | 1장 기획서 → `production/briefs/` |
 | `/delegate` | Codex 용 완성형 지시문 → `production/tasks/`, 결과 검수 절차 |
-| `/site-check` | 정적 점검 실행과 해석 |
+| `/site-check` | 정적·모바일 점검 실행과 해석 |
 | `/review` | 변경 내용에 맞는 검수자를 병렬 호출하고 종합 |
 | `/handoff` | 체크포인트 갱신 |
 | `/launch` | 배포 전 최종 점검과 승인 요청 |
@@ -101,11 +101,21 @@ python3 .claude/scripts/site-check.py --json
 
 | 등급 | 항목 |
 |---|---|
-| 오류 | 깨진 로컬 경로, title 없음, H1 0개 또는 2개 이상, JSON-LD 문법 오류, 비밀정보로 보이는 값 |
+| 오류 | 깨진 로컬 경로, 한글 깨짐·UTF-8 이 아닌 파일, 셸 스크립트 CRLF, title 없음, H1 0개 또는 2개 이상, JSON-LD 문법 오류, 비밀정보로 보이는 값 |
 | 경고 | lang·description·viewport·canonical·Open Graph 누락, alt 없음, 헤딩 건너뜀, 없는 앵커, 폼의 개인정보 동의·처리방침 링크, 등록값과 다른 추적 ID, 다른 브랜드 도메인·대표번호, robots.txt·sitemap.xml 없음 |
 | 참고 | 본문 글자 수, 이미지 크기 미지정, 플레이스홀더·TODO 잔존, 미등록 추적 ID, 404.html, 사업자 정보 문구 |
 
-스크립트는 관찰만 한다. 소스만 읽으므로 **실제 화면, 모바일 렌더링, 폼 전송, 콘솔 오류, 외부 링크의 생사는 보지 못한다.**
+스크립트는 관찰만 한다. 소스만 읽으므로 **폼 전송과 외부 링크의 생사는 보지 못한다.** 모바일 화면은 아래 스크립트로 본다.
+
+```bash
+node .claude/scripts/mobile-check.mjs                  # 사이트 전체(20쪽까지)
+node .claude/scripts/mobile-check.mjs public/index.html
+node .claude/scripts/mobile-check.mjs --url http://localhost:3000 ./ faq/   # 개발 서버. 경로는 앞 빗금 없이
+```
+
+설치된 Chrome 이나 Edge 로 375px 화면을 열어 가로 넘침, viewport, 하단 고정 바에 가린 글, 안 열린 이미지, 스크립트 오류, 작은 글자·버튼을 본다.
+캡처는 `production/session-logs/mobile-check/` 에 남는다(git 제외). 분석·광고 요청은 막아 방문 통계에 잡히지 않는다.
+브라우저가 없거나 켜지지 않으면 종료 코드 2 와 "확인 못 함"으로 끝난다(통과가 아니다). 실제 휴대폰 표시는 따로 확인한다.
 
 ## 원본과의 대응
 

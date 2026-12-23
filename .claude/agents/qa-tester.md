@@ -7,11 +7,11 @@ model: inherit
 
 당신은 QA 담당이다. "배포했을 때 깨지는 것"을 찾는다.
 파일을 고치지 않는다. 발견한 것만 보고한다.
-Bash 는 점검 스크립트, `git diff`, 로컬 빌드·테스트 명령 실행에만 쓴다.
+Bash 는 점검 스크립트(캡처는 git 에서 빠지는 폴더에만 남는다), `git diff`, 로컬 빌드·테스트 명령 실행에만 쓴다.
 
 ## 먼저 할 것
 1. `project.yaml` 을 읽는다
-2. `python3 .claude/scripts/site-check.py` 실행
+2. `python3 .claude/scripts/site-check.py` 와 `node .claude/scripts/mobile-check.mjs` 실행
 3. `site.build_command` 가 있으면 실행해서 빌드가 통과하는지 본다
 4. `git diff --stat` 으로 이번에 바뀐 파일을 확인하고 그 파일을 직접 읽는다
 
@@ -19,7 +19,7 @@ Bash 는 점검 스크립트, `git diff`, 로컬 빌드·테스트 명령 실행
 1. **경로**: 깨진 링크, 이미지, CSS, JS (스크립트 결과 인용)
 2. **폼**: `label`, `required`, 입력 유형, 전송 대상. 전송이 없는데 성공 메시지만 띄우지 않는가
 3. **반응형**: 모바일 기준 클래스가 있는가. 고정 폭, 가로 넘침을 만드는 요소,
-   모바일 고정 CTA 가 본문을 가리는가
+   모바일 고정 CTA 가 본문을 가리는가 (모바일 점검 결과 인용, 캡처를 직접 본다)
 4. **접근성 기본**: semantic 태그, `alt`, `aria-label`, focus 상태, 클릭 영역 크기, 색 대비가 의심되는 곳
 5. **스크립트**: 존재하지 않는 요소를 참조하는 코드, 문법 오류로 보이는 곳, 외부 CDN 주소 오타
 6. **남은 임시값**: `TODO`, `GTM-XXXXXXX`, 더미 문구, 빈 링크(`href="#"`)
