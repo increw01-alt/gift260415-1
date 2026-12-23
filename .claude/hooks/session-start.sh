@@ -5,8 +5,12 @@
 # 아무것도 막지 않는다 (항상 종료 코드 0).
 
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
-cat >/dev/null 2>&1   # 입력 JSON 은 쓰지 않는다
+INPUT="$(cat)"
 cd "$WS_ROOT" 2>/dev/null || exit 0
+
+# 승인한 목록을 이번 세션에서 다뤘는지 알기 위한 기준. 압축·재개 때는 처음 기준을 그대로 둔다.
+REC="$(ws_list_record "$INPUT")"
+[ -f "$REC" ] || ws_list_baseline "$REC"
 
 NAME="$(ws_cfg brand.name)"
 DOMAIN="$(ws_cfg brand.domain)"
@@ -42,6 +46,13 @@ if [ -f "$STATE" ]; then
   echo ""
   echo "--- 지난 체크포인트 ($STATE) ---"
   sed -n '/<!-- CHECKPOINT -->/,/<!-- \/CHECKPOINT -->/p' "$STATE" | grep -v 'CHECKPOINT -->' | head -30
+  LIST="$(ws_section LIST)"
+  if printf '%s\n' "$LIST" | grep -Eq '^\*\*승인:\*\*[[:space:]]*20[0-9]{2}-' && printf '%s\n' "$LIST" | grep -Eq '^[[:space:]]*- \[[ !]\] '; then
+    echo ""
+    echo "--- 끝나지 않은, 재욱님이 승인한 목록 ---"
+    printf '%s\n' "$LIST" | head -30
+    echo "[안내] 재욱님이 이어서 하라고 하면 /go 순서대로 남은 항목을 끝까지 한다. 다른 요청이면 그 요청만 한다."
+  fi
   # 체크포인트가 마지막 커밋보다 1시간 이상 오래됐으면 알린다.
   if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     LAST_COMMIT="$(git log -1 --format=%ct 2>/dev/null)"

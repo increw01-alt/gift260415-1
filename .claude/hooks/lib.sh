@@ -16,6 +16,27 @@ ws_cfg() {
   bash "$WS_ROOT/.claude/scripts/cfg.sh" "$1" "$WS_ROOT/project.yaml" 2>/dev/null
 }
 
+# ---- 승인한 목록(active.md 의 LIST 구역). session-start.sh 와 keep-going.sh 가 함께 쓴다.
+WS_STATE="production/session-state/active.md"
+
+# active.md 의 한 구역 내용: ws_section LIST
+ws_section() {
+  tr -d '\r' < "$WS_ROOT/$WS_STATE" 2>/dev/null | awk -v a="<!-- $1 -->" -v b="<!-- /$1 -->" '$0 == b { on = 0 } on { print } $0 == a { on = 1 }'
+}
+ws_hash() { printf '%s' "$1" | cksum | tr ' ' '-'; }
+# 체크포인트에서 사람이 쓰는 줄만의 해시 (훅이 고치는 사실 줄은 뺀다)
+ws_checkpoint_hash() { ws_hash "$(ws_section CHECKPOINT | grep -Ev '^\*\*(갱신|브랜치|작업 중 파일|목록 진행):\*\*')"; }
+# 세션별 기록 파일 경로 (production/session-logs/ 는 git 제외)
+ws_list_record() {
+  local id; id="$(printf '%s' "$1" | grep -Eo '"session_id"[[:space:]]*:[[:space:]]*"[A-Za-z0-9_-]+"' | head -1 | sed -E 's/.*"([^"]+)"$/\1/')"
+  printf '%s' "$WS_ROOT/production/session-logs/.list-${id:-unknown}"
+}
+# 줄 순서: 세션 시작 때 목록, 마지막으로 이어 하게 한 목록, 그때 체크포인트, 끝났다고 알린 목록
+ws_list_baseline() {
+  mkdir -p "$WS_ROOT/production/session-logs" 2>/dev/null
+  printf '%s\n\n%s\n\n' "$(ws_hash "$(ws_section LIST)")" "$(ws_checkpoint_hash)" > "$1" 2>/dev/null
+}
+
 # 쓸 수 있는 파이썬 실행 파일 이름 (없으면 빈 문자열)
 ws_python() {
   local c

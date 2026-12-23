@@ -66,6 +66,11 @@
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-stop.sh\"",
             "timeout": 10,
             "async": true
+          },
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/keep-going.sh\"",
+            "timeout": 20
           }
         ]
       }

@@ -46,8 +46,8 @@ cd ~/projects/<사이트폴더> && claude
 | `project.yaml` | 이 사이트의 브랜드·도메인·상담 링크·분석 ID·배포 브랜치·작업 강도 |
 | `.claude/brands.tsv` | 브랜드별 도메인·대표번호 표 (브랜드 분리 검사용) |
 | `.claude/agents/` | 검수자 5명 |
-| `.claude/skills/` | 슬래시 명령 7개 |
-| `.claude/hooks/` | 훅 4개 + 공용 함수 |
+| `.claude/skills/` | 슬래시 명령 8개 |
+| `.claude/hooks/` | 훅 5개 + 공용 함수 |
 | `.claude/scripts/` | `site-check.py` (정적 점검), `mobile-check.mjs` (모바일 화면 점검), `live-check.mjs` (배포 뒤 최신 화면 확인), `site-files.mjs` (두 점검이 함께 쓰는 코드), `cfg.sh` (설정 읽기) |
 | `.claude/rules/` | 파일 종류별 규칙 3개 (HTML, 자동화 코드, 콘텐츠) |
 | `.claude/docs/` | 작업 강도, 조율 규칙, 템플릿 3개 |
@@ -60,6 +60,7 @@ cd ~/projects/<사이트폴더> && claude
 | `/start` | 저장소를 읽어 `project.yaml` 을 채우고 첫 체크포인트를 만든다 |
 | `/brief` | 1장 기획서 → `production/briefs/` |
 | `/delegate` | Codex 용 완성형 지시문 → `production/tasks/`, 결과 검수 절차 |
+| `/go` | 할 일 목록을 한 번 승인받아 끝까지 이어서 한다. 결제·배포·삭제·방향 변경에서만 멈춘다 |
 | `/site-check` | 정적·모바일 점검 실행과 해석 |
 | `/review` | 변경 내용에 맞는 검수자를 병렬 호출하고 종합 |
 | `/handoff` | 체크포인트 갱신 |
@@ -84,6 +85,7 @@ cd ~/projects/<사이트폴더> && claude
 | `session-start.sh` | 세션 시작·재개·압축 직후 | 브랜드·강도·브랜치·미커밋 수·체크포인트를 컨텍스트에 넣는다. 배포 브랜치에 있으면 경고 |
 | `validate-commit.sh` | `git commit` 직전 | `.env`·키 파일·토큰 값이 있으면 **차단**. HTML 점검 오류와 배포 브랜치 직접 커밋은 경고 |
 | `validate-push.sh` | `git push` 직전 | 강제 push 는 **차단**. 배포 브랜치 push 는 사람의 **승인 창을 강제로** 띄운다 |
+| `keep-going.sh` | 응답이 끝날 때마다 | 승인한 목록이 남아 있으면 이어서 하게 한다. 멈춤 표시(`[!]`)가 있거나 진행이 없으면 멈추고, 체크포인트의 사실 줄을 고친다. 아무것도 승인하지 않는다 |
 | `session-stop.sh` | 응답이 끝날 때마다 | 체크포인트가 바뀌었을 때만 `production/session-logs/` 에 기록 |
 
 `settings.json` 의 권한 규칙도 함께 건다: 모든 `git push` 는 확인(ask),
