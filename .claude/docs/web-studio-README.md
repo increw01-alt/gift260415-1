@@ -48,7 +48,7 @@ cd ~/projects/<사이트폴더> && claude
 | `.claude/agents/` | 검수자 5명 |
 | `.claude/skills/` | 슬래시 명령 7개 |
 | `.claude/hooks/` | 훅 4개 + 공용 함수 |
-| `.claude/scripts/` | `site-check.py` (정적 점검), `mobile-check.mjs` (모바일 화면 점검), `cfg.sh` (설정 읽기) |
+| `.claude/scripts/` | `site-check.py` (정적 점검), `mobile-check.mjs` (모바일 화면 점검), `live-check.mjs` (배포 뒤 최신 화면 확인), `site-files.mjs` (두 점검이 함께 쓰는 코드), `cfg.sh` (설정 읽기) |
 | `.claude/rules/` | 파일 종류별 규칙 3개 (HTML, 자동화 코드, 콘텐츠) |
 | `.claude/docs/` | 작업 강도, 조율 규칙, 템플릿 3개 |
 | `production/` | 체크포인트, 기획서, Codex 지시문, 세션 로그 |
@@ -116,6 +116,15 @@ node .claude/scripts/mobile-check.mjs --url http://localhost:3000 ./ faq/   # �
 설치된 Chrome 이나 Edge 로 375px 화면을 열어 가로 넘침, viewport, 하단 고정 바에 가린 글, 안 열린 이미지, 스크립트 오류, 작은 글자·버튼을 본다.
 캡처는 `production/session-logs/mobile-check/` 에 남는다(git 제외). 분석·광고 요청은 막아 방문 통계에 잡히지 않는다.
 브라우저가 없거나 켜지지 않으면 종료 코드 2 와 "확인 못 함"으로 끝난다(통과가 아니다). 실제 휴대폰 표시는 따로 확인한다.
+
+```bash
+node .claude/scripts/live-check.mjs                    # 공개 주소(brand.domain)와 이 PC 의 파일 비교
+node .claude/scripts/live-check.mjs --wait 5           # 배포가 끝날 때까지 최대 5분 다시 확인
+node .claude/scripts/live-check.mjs --url https://이름.pages.dev
+```
+
+HTML 과 그 HTML 이 부르는 CSS·JS 를 비교해 "배포가 반영되지 않음"과 "캐시 때문에 옛 화면이 보임"을 구분한다. 이미지와 API 는 비교하지 않는다.
+이 PC 의 커밋이 GitHub 배포 브랜치와 다르면 함께 알린다. 주소가 없거나 접속하지 못하면 종료 코드 2 다.
 
 ## 원본과의 대응
 
